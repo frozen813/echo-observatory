@@ -1,0 +1,323 @@
+@import "tailwindcss";
+
+@theme {
+  --color-zenith: #050811;
+  --color-night: #070c18;
+  --color-indigo: #0d1629;
+  --color-ink: #0a101d;
+  --color-paper: #efe6d5;
+  --color-mist: #93a0b5;
+  --color-faint: #637087;
+  --color-amber: #e6b36a;
+  --color-amber-bright: #f8dfb2;
+  --color-amber-dim: #8e6a3c;
+  --color-cold: #d7e6f7;
+  --color-line: #1d283d;
+  --color-horizon: #261b14;
+
+  --font-serif: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-micro: 0.6875rem;
+  --text-quiet: 0.8125rem;
+  --text-title: clamp(1.55rem, 2.75vw, 2.25rem);
+
+  --tracking-quiet: 0.14em;
+  --tracking-title: 0.14em;
+  --leading-title: 1.08;
+  --leading-caption: 1.5;
+
+  --ease-lens: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-quick: 180ms;
+  --motion-fast: 320ms;
+  --motion-slow: 960ms;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  [role="slider"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html {
+    background: var(--color-zenith);
+    color: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--color-night);
+    overflow: hidden;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-amber) 26%, transparent);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 1px solid color-mix(in srgb, var(--color-amber) 75%, transparent);
+    outline-offset: 3px;
+  }
+}
+
+@keyframes lens-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes plate-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise {
+  animation: lens-in var(--motion-slow) var(--ease-lens) both;
+}
+
+.rise-late {
+  animation: lens-in var(--motion-slow) var(--ease-lens) 180ms both;
+}
+
+.plate-reveal {
+  animation: plate-in var(--motion-fast) var(--ease-lens) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .rise-late,
+  .plate-reveal {
+    animation: none;
+  }
+}
+
+.aperture {
+  width: min(31vw, 39vh, 21.5rem);
+  height: min(31vw, 39vh, 21.5rem);
+  outline: none;
+}
+
+.aperture:focus-visible {
+  outline: none;
+}
+
+.aperture:focus-visible .aperture-focus-ring {
+  opacity: 0.72;
+}
+
+.stop-readout {
+  top: calc(50% + min(17.2vw, 21.8vh, 11.9rem));
+}
+
+/* Shanghai post-midnight sky: deep indigo approaching black, barest warm sodium horizon haze */
+.sky-wash {
+  background:
+    radial-gradient(
+      ellipse 92% 30% at 50% 106%,
+      color-mix(in srgb, var(--color-horizon) 58%, transparent) 0%,
+      color-mix(in srgb, var(--color-horizon) 18%, transparent) 44%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 105% 68% at 50% 36%,
+      color-mix(in srgb, var(--color-indigo) 72%, var(--color-night)) 0%,
+      var(--color-night) 58%,
+      var(--color-zenith) 100%
+    );
+}
+
+.sky-vignette {
+  background: radial-gradient(
+    ellipse 84% 78% at 50% 48%,
+    transparent 46%,
+    color-mix(in srgb, var(--color-zenith) 74%, transparent) 100%
+  );
+}
+
+.star-caption {
+  text-shadow:
+    0 0 14px var(--color-zenith),
+    0 1px 3px var(--color-zenith);
+}
+
+.star-reading {
+  background: color-mix(in srgb, var(--color-zenith) 88%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--color-amber) 68%, transparent);
+}
+
+/* Mobile telescope rangefinder slider */
+.lens-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2.5rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+}
+
+.lens-range:focus {
+  outline: none;
+}
+
+.lens-range:focus-visible {
+  outline: none;
+}
+
+.lens-range:focus-visible::-webkit-slider-thumb {
+  border-color: var(--color-amber-bright);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-amber) 24%, transparent);
+}
+
+.lens-range:focus-visible::-moz-range-thumb {
+  border-color: var(--color-amber-bright);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-amber) 24%, transparent);
+}
+
+.lens-range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: transparent;
+}
+
+.lens-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: -0.5rem;
+  border-radius: 999px;
+  background: var(--color-night);
+  border: 1.25px solid var(--color-amber);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-amber) 14%, transparent);
+  transition: transform var(--motion-quick) var(--ease-lens);
+}
+
+.lens-range:active::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.lens-range::-moz-range-track {
+  height: 1px;
+  background: transparent;
+  border: none;
+}
+
+.lens-range::-moz-range-thumb {
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 999px;
+  background: var(--color-night);
+  border: 1.25px solid var(--color-amber);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-amber) 14%, transparent);
+}
+
+.quiet-btn {
+  min-height: 2.25rem;
+  padding: 0.35rem 0;
+  border: none;
+  background: transparent;
+  color: var(--color-mist);
+  font-family: var(--font-sans);
+  font-size: var(--text-quiet);
+  letter-spacing: 0.1em;
+  transition:
+    color var(--motion-quick) var(--ease-lens),
+    border-color var(--motion-quick) var(--ease-lens),
+    opacity var(--motion-quick) var(--ease-lens);
+}
+
+.quiet-btn:hover {
+  color: var(--color-paper);
+}
+
+.quiet-btn:active {
+  opacity: 0.78;
+}
+
+.quiet-btn[data-hot="true"] {
+  color: var(--color-amber);
+}
+
+.quiet-btn[data-hot="true"]:hover {
+  color: var(--color-amber-bright);
+}
+
+.quiet-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0;
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-amber) 34%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--color-paper) 84%, var(--color-mist));
+  font-family: var(--font-sans);
+  font-size: var(--text-quiet);
+  letter-spacing: 0.12em;
+  transition:
+    color var(--motion-quick) var(--ease-lens),
+    border-color var(--motion-quick) var(--ease-lens);
+}
+
+.quiet-trigger:hover {
+  color: var(--color-amber-bright);
+  border-bottom-color: var(--color-amber);
+}
+
+/* Archival opaque ink plate — deliberately flat, solid, non-glassmorphic */
+.plate {
+  background: var(--color-ink);
+  border: 1px solid color-mix(in srgb, var(--color-line) 100%, transparent);
+  box-shadow: 0 18px 48px rgba(3, 6, 13, 0.72);
+}
+
+.notes {
+  text-shadow: 0 1px 10px var(--color-zenith);
+}
+
+.mobile-dock {
+  background: linear-gradient(
+    to top,
+    var(--color-zenith) 52%,
+    color-mix(in srgb, var(--color-night) 92%, transparent) 78%,
+    transparent 100%
+  );
+}
+
+.ink-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+.ink-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.ink-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ink-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+}
