@@ -1,0 +1,90 @@
+name: Enable GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish from main /docs and set repository metadata
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const source = { branch: "main", path: "/docs" };
+            const description = "残响天文台 — 把长提示词或聊天记录变成一片夜空";
+            const homepage = "https://frozen813.github.io/echo-observatory/";
+
+            function detail(error) {
+              const status = error.status || error.response?.status;
+              const data = error.response?.data;
+              return `status=${status} data=${JSON.stringify(data)}`;
+            }
+
+            let created = false;
+            try {
+              const res = await github.rest.repos.createPagesSite({
+                owner,
+                repo,
+                build_type: "legacy",
+                source,
+              });
+              created = true;
+              core.info(`created pages ${JSON.stringify(res.data)}`);
+            } catch (error) {
+              core.warning(`create pages failed ${detail(error)}`);
+              if (error.status !== 409) {
+                try {
+                  const res = await github.rest.repos.createPagesSite({
+                    owner,
+                    repo,
+                    build_type: "workflow",
+                  });
+                  core.warning(`fell back to workflow pages ${JSON.stringify(res.data)}`);
+                } catch (fallbackError) {
+                  core.warning(`workflow pages create failed ${detail(fallbackError)}`);
+                }
+              }
+            }
+
+            try {
+              const res = await github.rest.repos.updateInformationAboutPagesSite({
+                owner,
+                repo,
+                build_type: "legacy",
+                source,
+              });
+              core.info(`updated pages ${JSON.stringify(res.data)}`);
+            } catch (error) {
+              core.warning(`update pages source failed ${detail(error)}`);
+            }
+
+            try {
+              const res = await github.rest.repos.update({
+                owner,
+                repo,
+                description,
+                homepage,
+              });
+              core.info(`repo metadata homepage=${res.data.homepage} description=${res.data.description}`);
+            } catch (error) {
+              core.warning(`repo metadata update failed ${detail(error)}`);
+            }
+
+            const site = await github.rest.repos.getPages({ owner, repo });
+            core.info(`pages now ${JSON.stringify(site.data)}`);
+            const got = site.data.source || {};
+            if (site.data.build_type !== "legacy" || got.branch !== "main" || got.path !== "/docs") {
+              core.setFailed(
+                `Pages is not publishing main /docs (build_type=${site.data.build_type} branch=${got.branch} path=${got.path})`
+              );
+            }
